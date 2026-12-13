@@ -135,3 +135,22 @@ describe('POST /api/ai/config stored key reuse', () => {
     expect(h.updates[0]).toMatchObject({ base_url: 'https://1.1.1.1/v1', api_key: 'enc:new-key' })
   })
 })
+
+describe('POST /api/ai/config keeps behaviour fields it is not sent', () => {
+  it('does not reset business context or switches on a provider-only save', async () => {
+    h.stored = {
+      ...(h.stored ?? {}),
+      system_prompt: 'We sell espresso machines.',
+      is_active: true,
+      auto_reply_enabled: true,
+      auto_reply_max_per_conversation: 7,
+    }
+    const res = await post({ provider: 'openai', model: 'gpt-4o-mini', is_active: undefined, api_key: 'sk-new' })
+    expect(res.status).toBe(200)
+    const patch = h.updates[h.updates.length - 1]
+    expect(patch.system_prompt).toBe('We sell espresso machines.')
+    expect(patch.is_active).toBe(true)
+    expect(patch.auto_reply_enabled).toBe(true)
+    expect(patch.auto_reply_max_per_conversation).toBe(7)
+  })
+})

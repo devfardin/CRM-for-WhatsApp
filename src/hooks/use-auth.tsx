@@ -35,6 +35,8 @@ interface Profile {
   beta_features: string[];
   account_id: string | null;
   account_role: AccountRole | null;
+  /** 'pending' until the owner approves an invited user. */
+  access_status: "active" | "pending";
 }
 
 interface AccountSummary {
@@ -110,6 +112,11 @@ interface AuthContextValue {
   accountId: string | null;
   /** Role within that account. Null while loading. */
   accountRole: AccountRole | null;
+  /**
+   * True when the user was invited but the owner has not approved them
+   * yet. The dashboard shows a waiting screen instead of the app.
+   */
+  accessPending: boolean;
   /** Lightweight account meta — id + name + default_currency. Null while loading. */
   account: AccountSummary | null;
   /** Account default deal currency. Falls back to DEFAULT_CURRENCY
@@ -152,6 +159,8 @@ interface ProfileRow {
   beta_features: string[] | null;
   account_id: string | null;
   account_role: string | null;
+  /** Absent on databases that haven't applied migration 072. */
+  access_status?: string | null;
 }
 
 /**
@@ -188,14 +197,26 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     lastFetchedUserIdRef.current = userId;
     try {
       let data: ProfileRow | null = null;
+      // Databases that haven't applied migration 072 have no
+      // profiles.access_status column. Drop it from the query then, and
+      // treat the account as active, instead of failing every load.
+      let withAccessStatus = true;
       for (let attempt = 1; ; attempt++) {
-        const result = await supabase
-          .from("profiles")
-          .select(
-            "id, full_name, email, avatar_url, role, beta_features, account_id, account_role",
-          )
-          .eq("user_id", userId)
-          .maybeSingle();
+        const result = withAccessStatus
+          ? await supabase
+              .from("profiles")
+              .select(
+                "id, full_name, email, avatar_url, role, beta_features, account_id, account_role, access_status",
+              )
+              .eq("user_id", userId)
+              .maybeSingle()
+          : await supabase
+              .from("profiles")
+              .select(
+                "id, full_name, email, avatar_url, role, beta_features, account_id, account_role",
+              )
+              .eq("user_id", userId)
+              .maybeSingle();
 
         if (!result.error) {
           data = result.data;
@@ -203,6 +224,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         }
 
         const error = result.error;
+        if (withAccessStatus && /access_status/i.test(error.message ?? "")) {
+          withAccessStatus = false;
+          continue;
+        }
         console.error("[AuthProvider] fetchProfile error:", {
           message: error.message,
           details: error.details,
@@ -280,6 +305,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           beta_features: data.beta_features ?? [],
           account_id: data.account_id ?? null,
           account_role: accountRole,
+          access_status: data.access_status === "pending" ? "pending" : "active",
         });
         setAccount(accountRow);
         if (!data.account_id || !accountRole) {
@@ -403,6 +429,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return {
       accountRole: role,
       accountId: profile?.account_id ?? null,
+      accessPending: profile?.access_status === "pending",
       isOwner: role === "owner",
       isAdmin: role === "admin",
       isAgent: role === "agent",
@@ -411,7 +438,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       canEditSettings: role ? canEditSettingsFor(role) : false,
       canSendMessages: role ? canSendMessagesFor(role) : false,
     };
-  }, [profile?.account_role, profile?.account_id]);
+  }, [profile?.account_role, profile?.account_id, profile?.access_status]);
 
   // Signed out is not a broken account — the shell redirects to /login
   // before anything reads this.
@@ -474,6 +501,7 @@ export function useAuth(): AuthContextValue {
       accountStatusDetail: null,
       accountId: null,
       accountRole: null,
+      accessPending: false,
       isOwner: false,
       isAdmin: false,
       isAgent: false,

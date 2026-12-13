@@ -1708,7 +1708,8 @@
       "leaveDialogDesc": "Você perderá imediatamente o acesso às conversas, contatos e configurações desta conta, e as conversas atribuídas a você ficarão sem responsável. Você continuará na sua própria conta pessoal. Para voltar, um administrador precisará convidá-lo novamente.",
       "leaving": "Saindo...",
       "leaveFailed": "Não foi possível sair da conta",
-      "leftToast": "Você saiu de {account}"
+      "leftToast": "Você saiu de {account}",
+      "createMember": "Criar conta da equipe"
     },
     "invite": {
       "inviteCreated": "Convite criado",
@@ -2303,9 +2304,37 @@
       "textPlaceholder": "O texto da mensagem a inserir",
       "cancel": "Cancelar",
       "save": "Salvar"
+    },
+    "joinRequests": {
+      "title": "Solicitações de acesso ({count})",
+      "description": "Estas pessoas aceitaram um convite. Elas não podem abrir o painel até que você aprove.",
+      "approve": "Aprovar",
+      "reject": "Rejeitar",
+      "approvedToast": "Acesso aprovado",
+      "rejectedToast": "Solicitação rejeitada",
+      "loadFailed": "Falha ao carregar as solicitações",
+      "decideFailed": "Não foi possível atualizar a solicitação",
+      "unnamed": "Sem nome",
+      "empty": "Ninguém está aguardando aprovação agora."
+    },
+    "createMember": {
+      "title": "Criar conta da equipe",
+      "description": "Crie um acesso para um membro da equipe diretamente. Ele fica ativo na hora e nenhum e-mail é enviado. Compartilhe o e-mail e a senha com ele você mesmo.",
+      "fullName": "Nome completo",
+      "email": "E-mail",
+      "password": "Senha",
+      "passwordHint": "Pelo menos 6 caracteres.",
+      "role": "Função",
+      "cancel": "Cancelar",
+      "submit": "Criar conta",
+      "created": "Conta criada para {name}",
+      "failed": "Não foi possível criar a conta da equipe",
+      "passwordTooShort": "A senha deve ter pelo menos 6 caracteres",
+      "button": "Criar conta da equipe"
     }
   },
   "SignupPage": {
+    "emailRateLimited": "Muitos e-mails foram solicitados recentemente. Aguarde um pouco e tente novamente.",
     "passwordsMismatch": "As senhas não coincidem",
     "passwordTooShort": "A senha deve ter pelo menos 6 caracteres",
     "checkEmailTitle": "Verifique seu e-mail",
@@ -2326,9 +2355,15 @@
     "creating": "Criando conta...",
     "submit": "Criar conta",
     "haveAccount": "Já tem uma conta?",
-    "signIn": "Entrar"
+    "signIn": "Entrar",
+    "invitationRequiredTitle": "Convite necessário",
+    "invitationRequiredDesc": "As contas são criadas apenas por convite de um proprietário ou administrador do espaço de trabalho. Peça um link de convite.",
+    "requestSentTitle": "Solicitação enviada",
+    "requestSentDesc": "Sua conta foi criada. O proprietário do espaço de trabalho vai aprová-la e depois você poderá entrar com seu e-mail e senha.",
+    "registerFailed": "Não foi possível criar a conta. Tente novamente."
   },
   "ForgotPasswordPage": {
+    "emailRateLimited": "Muitos e-mails foram solicitados recentemente. Aguarde um pouco e tente novamente.",
     "checkEmailTitle": "Verifique seu e-mail",
     "checkEmailDesc": "Enviamos um link para redefinir a senha para <strong>{email}</strong>. Verifique sua caixa de entrada.",
     "backToSignIn": "Voltar ao login",
@@ -2445,7 +2480,10 @@
       "byModel": "Por modelo",
       "modelCalls": "{tokens} tok · {count, plural, =1 {# chamada} other {# chamadas}}",
       "partialWindow": "Exibindo uma janela parcial — o uso é alto o suficiente para que apenas os registros mais recentes sejam resumidos aqui."
-    }
+    },
+    "tabBehaviour": "Comportamento",
+    "behaviourNotConfigured": "Configure primeiro o provedor de IA na aba Configuração e depois adicione aqui o contexto do seu negócio.",
+    "tabKnowledge": "Base de conhecimento"
   },
   "Interactive": {
     "replyButtons": "Botões de resposta",
@@ -2473,7 +2511,12 @@
     "defaultListButton": "Menu"
   },
   "DashboardShell": {
-    "loading": "Carregando..."
+    "loading": "Carregando...",
+    "awaitingTitle": "Aguardando aprovação",
+    "awaitingDesc": "Seu convite foi aceito. O proprietário da conta precisa aprovar você antes que possa usar o espaço de trabalho.",
+    "awaitingSignOut": "Sair",
+    "pendingApprovals": "{count} pessoas aguardando sua aprovação",
+    "reviewApprovals": "Revisar"
   },
   "UiPrimitives": {
     "close": "Fechar"
@@ -2646,7 +2689,8 @@
         "admin": "Administrador",
         "agent": "Agente",
         "viewer": "Visualizador"
-      }
+      },
+      "awaitingApproval": "Seu acesso aguarda a aprovação do proprietário da conta."
     },
     "rateLimitExceeded": "Limite de requisições excedido",
     "send": {
@@ -2885,11 +2929,26 @@
       "leave": {
         "ownerCannotLeave": "O proprietário da conta não pode sair; transfira a propriedade primeiro",
         "failed": "Não foi possível sair da conta"
+      },
+      "joinRequests": {
+        "loadFailed": "Falha ao carregar as solicitações",
+        "decideFailed": "Não foi possível atualizar a solicitação",
+        "actionInvalid": "action deve ser \"approve\" ou \"reject\"",
+        "migrationMissing": "As solicitações de acesso precisam da migração 072 aplicada no banco de dados. Aplique supabase/migrations/072_invitation_approval_and_admin_removal.sql (e 073 e 074) e recarregue."
+      },
+      "createMember": {
+        "invalidInput": "Informe um nome, um e-mail válido, uma senha com pelo menos 6 caracteres e uma função.",
+        "emailTaken": "Já existe uma conta com este e-mail.",
+        "failed": "Não foi possível criar a conta da equipe. Tente novamente."
       }
     },
     "invitations": {
       "redeemFailed": "Falha ao aceitar o convite",
-      "missingToken": "Token de convite ausente"
+      "missingToken": "Token de convite ausente",
+      "registerInviteInvalid": "Este convite é inválido, expirou ou já foi usado.",
+      "registerEmailTaken": "Já existe uma conta com este e-mail. Entre na conta ou fale com o proprietário sobre sua solicitação.",
+      "registerFailed": "Não foi possível criar a conta. Tente novamente.",
+      "registerInvalidInput": "Informe seu nome, um e-mail válido e uma senha com pelo menos 6 caracteres."
     },
     "ai": {
       "pausedRequired": "paused (booleano) é obrigatório",
@@ -2935,7 +2994,11 @@
         "savedIndexFailed": "Salvo, mas a indexação semântica falhou ({message}). A busca por palavras-chave continua funcionando; use Reindexar para tentar novamente.",
         "savedNotIndexed": "Salvo, mas a indexação falhou ({message}). O documento ainda não pode ser encontrado na busca; use Reindexar para tentar novamente.",
         "savedKeywordOnly": "Salvo apenas com busca por palavras-chave — não foi possível descriptografar sua chave de embeddings (verifique a ENCRYPTION_KEY e informe a chave novamente)."
-      }
+      },
+      "behaviourNotConfigured": "Configure primeiro o provedor de IA na aba Configuração e depois adicione aqui o contexto do seu negócio.",
+      "behaviourPromptTooLong": "O contexto do negócio deve ter 10.000 caracteres ou menos.",
+      "behaviourSaveFailed": "Falha ao salvar o comportamento da IA",
+      "behaviourLoadFailed": "Falha ao carregar o comportamento da IA"
     },
     "automations": {
       "copyName": "{name} (Cópia)",

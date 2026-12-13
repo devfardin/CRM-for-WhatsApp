@@ -1708,7 +1708,8 @@
       "leaveDialogDesc": "Perderás de inmediato el acceso a las conversaciones, contactos y ajustes de esta cuenta, y las conversaciones asignadas a ti quedarán sin asignar. Continuarás en tu propia cuenta personal. Para volver, un administrador tendrá que invitarte de nuevo.",
       "leaving": "Saliendo...",
       "leaveFailed": "No se pudo salir de la cuenta",
-      "leftToast": "Saliste de {account}"
+      "leftToast": "Saliste de {account}",
+      "createMember": "Crear cuenta de equipo"
     },
     "invite": {
       "inviteCreated": "Invitación creada",
@@ -2303,9 +2304,37 @@
       "textPlaceholder": "El texto del mensaje que se insertará",
       "cancel": "Cancelar",
       "save": "Guardar"
+    },
+    "joinRequests": {
+      "title": "Solicitudes de acceso ({count})",
+      "description": "Estas personas aceptaron una invitación. No pueden abrir el panel hasta que las apruebes.",
+      "approve": "Aprobar",
+      "reject": "Rechazar",
+      "approvedToast": "Acceso aprobado",
+      "rejectedToast": "Solicitud rechazada",
+      "loadFailed": "No se pudieron cargar las solicitudes",
+      "decideFailed": "No se pudo actualizar la solicitud",
+      "unnamed": "Sin nombre",
+      "empty": "Nadie está esperando aprobación ahora mismo."
+    },
+    "createMember": {
+      "title": "Crear cuenta de equipo",
+      "description": "Crea un acceso para un miembro del equipo directamente. Queda activo al momento y no se envía ningún correo. Compárteles el correo y la contraseña tú mismo.",
+      "fullName": "Nombre completo",
+      "email": "Correo",
+      "password": "Contraseña",
+      "passwordHint": "Al menos 6 caracteres.",
+      "role": "Rol",
+      "cancel": "Cancelar",
+      "submit": "Crear cuenta",
+      "created": "Se creó la cuenta de {name}",
+      "failed": "No se pudo crear la cuenta del equipo",
+      "passwordTooShort": "La contraseña debe tener al menos 6 caracteres",
+      "button": "Crear cuenta de equipo"
     }
   },
   "SignupPage": {
+    "emailRateLimited": "Se han solicitado demasiados correos recientemente. Espera un momento e inténtalo de nuevo.",
     "passwordsMismatch": "Las contraseñas no coinciden",
     "passwordTooShort": "La contraseña debe tener al menos 6 caracteres",
     "checkEmailTitle": "Revisa tu correo",
@@ -2326,9 +2355,15 @@
     "creating": "Creando cuenta...",
     "submit": "Crear cuenta",
     "haveAccount": "¿Ya tienes una cuenta?",
-    "signIn": "Iniciar sesión"
+    "signIn": "Iniciar sesión",
+    "invitationRequiredTitle": "Se requiere invitación",
+    "invitationRequiredDesc": "Las cuentas solo se crean con una invitación de un propietario o administrador del espacio de trabajo. Pide un enlace de invitación.",
+    "requestSentTitle": "Solicitud enviada",
+    "requestSentDesc": "Tu cuenta está creada. El propietario del espacio de trabajo la aprobará y después podrás iniciar sesión con tu correo y contraseña.",
+    "registerFailed": "No se pudo crear la cuenta. Inténtalo de nuevo."
   },
   "ForgotPasswordPage": {
+    "emailRateLimited": "Se han solicitado demasiados correos recientemente. Espera un momento e inténtalo de nuevo.",
     "checkEmailTitle": "Revisa tu correo",
     "checkEmailDesc": "Enviamos un enlace para restablecer la contraseña a <strong>{email}</strong>. Revisa tu bandeja de entrada.",
     "backToSignIn": "Volver a iniciar sesión",
@@ -2445,7 +2480,10 @@
       "byModel": "Por modelo",
       "modelCalls": "{tokens} tok · {count, plural, =1 {# llamada} other {# llamadas}}",
       "partialWindow": "Se muestra una ventana parcial: el uso es tan alto que aquí solo se resumen los registros más recientes."
-    }
+    },
+    "tabBehaviour": "Comportamiento",
+    "behaviourNotConfigured": "Configura primero el proveedor de IA en Configuración y luego añade aquí el contexto de tu negocio.",
+    "tabKnowledge": "Base de conocimiento"
   },
   "Interactive": {
     "replyButtons": "Botones de respuesta",
@@ -2473,7 +2511,12 @@
     "defaultListButton": "Menú"
   },
   "DashboardShell": {
-    "loading": "Cargando..."
+    "loading": "Cargando...",
+    "awaitingTitle": "Esperando aprobación",
+    "awaitingDesc": "Tu invitación fue aceptada. El propietario de la cuenta debe aprobarte antes de que puedas usar el espacio de trabajo.",
+    "awaitingSignOut": "Cerrar sesión",
+    "pendingApprovals": "{count} personas esperan tu aprobación",
+    "reviewApprovals": "Revisar"
   },
   "UiPrimitives": {
     "close": "Cerrar"
@@ -2646,7 +2689,8 @@
         "admin": "Administrador",
         "agent": "Agente",
         "viewer": "Observador"
-      }
+      },
+      "awaitingApproval": "Tu acceso espera la aprobación del propietario de la cuenta."
     },
     "rateLimitExceeded": "Se superó el límite de solicitudes",
     "send": {
@@ -2885,11 +2929,26 @@
       "leave": {
         "ownerCannotLeave": "El propietario de la cuenta no puede salir; primero transfiere la propiedad",
         "failed": "No se pudo salir de la cuenta"
+      },
+      "joinRequests": {
+        "loadFailed": "No se pudieron cargar las solicitudes",
+        "decideFailed": "No se pudo actualizar la solicitud",
+        "actionInvalid": "action debe ser \"approve\" o \"reject\"",
+        "migrationMissing": "Las solicitudes de acceso necesitan aplicar la migración 072 en la base de datos. Aplica supabase/migrations/072_invitation_approval_and_admin_removal.sql (y 073 y 074) y recarga."
+      },
+      "createMember": {
+        "invalidInput": "Escribe un nombre, un correo válido, una contraseña de al menos 6 caracteres y un rol.",
+        "emailTaken": "Ya existe una cuenta con este correo.",
+        "failed": "No se pudo crear la cuenta del equipo. Inténtalo de nuevo."
       }
     },
     "invitations": {
       "redeemFailed": "Error al aceptar la invitación",
-      "missingToken": "Falta el token de invitación"
+      "missingToken": "Falta el token de invitación",
+      "registerInviteInvalid": "Esta invitación no es válida, ha caducado o ya se usó.",
+      "registerEmailTaken": "Ya existe una cuenta con este correo. Inicia sesión o consulta con el propietario sobre tu solicitud.",
+      "registerFailed": "No se pudo crear la cuenta. Inténtalo de nuevo.",
+      "registerInvalidInput": "Escribe tu nombre, un correo válido y una contraseña de al menos 6 caracteres."
     },
     "ai": {
       "pausedRequired": "paused (booleano) es obligatorio",
@@ -2935,7 +2994,11 @@
         "savedIndexFailed": "Guardado, pero la indexación semántica falló ({message}). La búsqueda por palabras clave sigue funcionando; usa Reindexar para reintentar.",
         "savedNotIndexed": "Guardado, pero la indexación falló ({message}). El documento aún no aparece en las búsquedas; usa Reindexar para reintentar.",
         "savedKeywordOnly": "Guardado solo con búsqueda por palabras clave: no se pudo descifrar tu clave de embeddings (revisa ENCRYPTION_KEY y vuelve a ingresar la clave)."
-      }
+      },
+      "behaviourNotConfigured": "Configura primero el proveedor de IA en Configuración y luego añade aquí el contexto de tu negocio.",
+      "behaviourPromptTooLong": "El contexto del negocio debe tener 10.000 caracteres o menos.",
+      "behaviourSaveFailed": "No se pudo guardar el comportamiento de la IA",
+      "behaviourLoadFailed": "No se pudo cargar el comportamiento de la IA"
     },
     "automations": {
       "copyName": "{name} (Copia)",

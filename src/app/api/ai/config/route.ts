@@ -92,16 +92,19 @@ export async function POST(request: Request) {
     const baseUrlProvided = 'base_url' in body
     const requestedBaseUrl = typeof body.base_url === 'string' ? body.base_url.trim() : ''
 
-    const systemPrompt =
+    // Behaviour fields (business context, assistant on/off, auto-reply)
+    // are owned by /api/ai/behaviour. The provider form doesn't send them,
+    // so an absent field keeps the stored value — it must never be reset
+    // to null/false by a provider or key save. Resolved after the existing
+    // row is read, below.
+    const systemPromptProvided = 'system_prompt' in body
+    const requestedSystemPrompt =
       typeof body.system_prompt === 'string' && body.system_prompt.trim()
         ? body.system_prompt.trim()
         : null
-    const isActive = body.is_active === true
-    const autoReplyEnabled = body.auto_reply_enabled === true
-
-    let maxPer = Number(body.auto_reply_max_per_conversation)
-    if (!Number.isFinite(maxPer)) maxPer = 3
-    maxPer = Math.min(20, Math.max(1, Math.floor(maxPer)))
+    const isActiveProvided = 'is_active' in body
+    const autoReplyProvided = 'auto_reply_enabled' in body
+    const maxProvided = 'auto_reply_max_per_conversation' in body
 
     // Handoff routing target for auto-reply. A non-empty string must be a
     // member of this account (else the conversation would be assigned to a
@@ -136,9 +139,26 @@ export async function POST(request: Request) {
     // Reuse the stored key when the form didn't send a fresh one.
     const { data: existing } = await supabase
       .from('ai_configs')
-      .select('id, provider, model, base_url, api_key')
+      .select(
+        'id, provider, model, base_url, api_key, system_prompt, is_active, auto_reply_enabled, auto_reply_max_per_conversation',
+      )
       .eq('account_id', accountId)
       .maybeSingle()
+
+    const systemPrompt = systemPromptProvided
+      ? requestedSystemPrompt
+      : (existing?.system_prompt ?? null)
+    const isActive = isActiveProvided
+      ? body.is_active === true
+      : (existing?.is_active ?? false)
+    const autoReplyEnabled = autoReplyProvided
+      ? body.auto_reply_enabled === true
+      : (existing?.auto_reply_enabled ?? false)
+    let maxPer = maxProvided
+      ? Number(body.auto_reply_max_per_conversation)
+      : Number(existing?.auto_reply_max_per_conversation ?? 3)
+    if (!Number.isFinite(maxPer)) maxPer = 3
+    maxPer = Math.min(20, Math.max(1, Math.floor(maxPer)))
 
     let apiKeyPlain: string
     let baseUrl: string | null = null

@@ -22,11 +22,13 @@
 // ============================================================
 
 import { useCallback, useEffect, useState } from 'react';
+import { JoinRequestsPanel } from './join-requests-panel';
 import { toast } from 'sonner';
 import {
   AlertTriangle,
   Loader2,
   Mail,
+  UserPlus,
   MailX,
   Plus,
   Trash2,
@@ -73,6 +75,7 @@ import {
   PresenceDot,
 } from '@/components/presence/presence-dot';
 import { InviteMemberDialog } from './invite-member-dialog';
+import { CreateMemberDialog } from './create-member-dialog';
 import { LeaveAccountCard } from './leave-account-card';
 import { SettingsPanelHead } from './settings-panel-head';
 import { ROLE_META } from './role-meta';
@@ -128,7 +131,7 @@ function fmtExpiresIn(iso: string, t: (key: string, values?: Record<string, stri
 export function MembersTab() {
   const t = useTranslations('Settings.members');
   const tRoles = useTranslations('Settings.roles');
-  const { user, canManageMembers } = useAuth();
+  const { user, canManageMembers, isOwner } = useAuth();
   const { getPresence, getRow, now } = usePresence();
 
   const [members, setMembers] = useState<Member[]>([]);
@@ -136,6 +139,7 @@ export function MembersTab() {
   const [loading, setLoading] = useState(true);
 
   const [inviteOpen, setInviteOpen] = useState(false);
+  const [createOpen, setCreateOpen] = useState(false);
   const [removingMember, setRemovingMember] = useState<Member | null>(null);
   const [pendingMemberAction, setPendingMemberAction] = useState<string | null>(
     null,
@@ -287,14 +291,25 @@ export function MembersTab() {
         title={t('title')}
         description={t('description')}
         action={
-          <RequireRole min="admin">
-            <Button onClick={() => setInviteOpen(true)}>
-              <Plus className="size-4" />
-              {t('inviteMember')}
-            </Button>
-          </RequireRole>
+          <div className="flex flex-wrap gap-2">
+            {isOwner && (
+              <Button variant="outline" onClick={() => setCreateOpen(true)}>
+                <UserPlus className="size-4" />
+                {t('createMember')}
+              </Button>
+            )}
+            <RequireRole min="admin">
+              <Button onClick={() => setInviteOpen(true)}>
+                <Plus className="size-4" />
+                {t('inviteMember')}
+              </Button>
+            </RequireRole>
+          </div>
         }
       />
+
+      {/* Owner-only: invited people waiting for dashboard access. */}
+      {isOwner && <JoinRequestsPanel onDecided={() => void loadEverything()} />}
 
       {/* Live presence summary across the roster. Updates without a
           full refresh as heartbeats and the local re-derive tick land. */}
@@ -455,7 +470,7 @@ export function MembersTab() {
                         user moused over. Now red is the default
                         state with a darker shade on hover so the
                         affordance reads at-a-glance. */}
-                    {canManageMembers && !isOwnerRow && !isSelf && (
+                    {canManageMembers && !isOwnerRow && !isSelf && (isOwner || member.role !== 'admin') && (
                       <Button
                         variant="outline"
                         size="sm"
@@ -568,6 +583,14 @@ export function MembersTab() {
         onOpenChange={setInviteOpen}
         onCreated={loadEverything}
       />
+
+      {isOwner && (
+        <CreateMemberDialog
+          open={createOpen}
+          onOpenChange={setCreateOpen}
+          onCreated={() => void loadEverything()}
+        />
+      )}
 
       <Dialog
         open={removingMember !== null}

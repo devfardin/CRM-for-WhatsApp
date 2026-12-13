@@ -117,15 +117,29 @@ export async function getCurrentAccount(): Promise<AccountContext> {
     throw new UnauthorizedError();
   }
 
-  const { data, error } = await supabase
+  // Databases without migration 072 have no access_status column; fall
+  // back to the base columns and treat the account as active.
+  let { data, error } = await supabase
     .from("profiles")
-    .select("account_id, account_role")
+    .select("account_id, account_role, access_status")
     .eq("user_id", user.id)
     .maybeSingle();
+  if (error && /access_status/i.test(error.message ?? "")) {
+    ({ data, error } = await supabase
+      .from("profiles")
+      .select("account_id, account_role")
+      .eq("user_id", user.id)
+      .maybeSingle());
+  }
 
   if (error) {
     console.error("[getCurrentAccount] profile fetch error:", error);
     throw new ForbiddenError(t("loadContext"));
+  }
+  // Invited but not yet approved by the owner: the account they are on is
+  // their own empty one. Nothing in the workspace is theirs to read.
+  if (data?.access_status === "pending") {
+    throw new ForbiddenError(t("awaitingApproval"));
   }
   if (!data || !data.account_id || !data.account_role) {
     // Pre-migration profile, or a manual insert that skipped the

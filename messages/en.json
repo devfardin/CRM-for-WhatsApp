@@ -1708,7 +1708,8 @@
       "leaveDialogDesc": "You'll lose access to this account's conversations, contacts and settings right away, and conversations assigned to you will be unassigned. You'll continue in your own personal account. To come back, an admin has to invite you again.",
       "leaving": "Leaving...",
       "leaveFailed": "Failed to leave the account",
-      "leftToast": "You left {account}"
+      "leftToast": "You left {account}",
+      "createMember": "Create team account"
     },
     "invite": {
       "inviteCreated": "Invite created",
@@ -2303,9 +2304,37 @@
       "textPlaceholder": "The message text to insert",
       "cancel": "Cancel",
       "save": "Save"
+    },
+    "joinRequests": {
+      "title": "Join requests ({count})",
+      "description": "These people accepted an invitation. They can't open the dashboard until you approve them.",
+      "approve": "Approve",
+      "reject": "Reject",
+      "approvedToast": "Access approved",
+      "rejectedToast": "Request rejected",
+      "loadFailed": "Failed to load join requests",
+      "decideFailed": "Could not update the request",
+      "unnamed": "Unnamed",
+      "empty": "Nobody is waiting for approval right now."
+    },
+    "createMember": {
+      "title": "Create team account",
+      "description": "Create a login for a team member directly. They are active straight away, and no email is sent. Share the email and password with them yourself.",
+      "fullName": "Full name",
+      "email": "Email",
+      "password": "Password",
+      "passwordHint": "At least 6 characters.",
+      "role": "Role",
+      "cancel": "Cancel",
+      "submit": "Create account",
+      "created": "Created an account for {name}",
+      "failed": "Could not create the team account",
+      "passwordTooShort": "Password must be at least 6 characters",
+      "button": "Create team account"
     }
   },
   "SignupPage": {
+    "emailRateLimited": "Too many emails were requested recently. Please wait a while and try again.",
     "passwordsMismatch": "Passwords do not match",
     "passwordTooShort": "Password must be at least 6 characters",
     "checkEmailTitle": "Check your email",
@@ -2326,9 +2355,15 @@
     "creating": "Creating account...",
     "submit": "Create account",
     "haveAccount": "Already have an account?",
-    "signIn": "Sign in"
+    "signIn": "Sign in",
+    "invitationRequiredTitle": "Invitation required",
+    "invitationRequiredDesc": "Accounts are created only by invitation from a workspace owner or admin. Ask them for an invite link.",
+    "requestSentTitle": "Request sent",
+    "requestSentDesc": "Your account is created. The workspace owner will approve it, then you can sign in with your email and password.",
+    "registerFailed": "Could not create the account. Please try again."
   },
   "ForgotPasswordPage": {
+    "emailRateLimited": "Too many emails were requested recently. Please wait a while and try again.",
     "checkEmailTitle": "Check your email",
     "checkEmailDesc": "We've sent a password reset link to <strong>{email}</strong>. Please check your inbox.",
     "backToSignIn": "Back to sign in",
@@ -2445,7 +2480,10 @@
       "byModel": "By model",
       "modelCalls": "{tokens} tok · {count, plural, =1 {# call} other {# calls}}",
       "partialWindow": "Showing a partial window — usage is high enough that only the most recent records are summarized here."
-    }
+    },
+    "tabBehaviour": "Behaviour",
+    "behaviourNotConfigured": "Set up the AI provider in Setup first, then add your business context here.",
+    "tabKnowledge": "Knowledge base"
   },
   "Interactive": {
     "replyButtons": "Reply buttons",
@@ -2473,7 +2511,12 @@
     "defaultListButton": "Menu"
   },
   "DashboardShell": {
-    "loading": "Loading..."
+    "loading": "Loading...",
+    "awaitingTitle": "Waiting for approval",
+    "awaitingDesc": "Your invitation was accepted. The account owner needs to approve you before you can use the workspace.",
+    "awaitingSignOut": "Sign out",
+    "pendingApprovals": "{count} people waiting for your approval",
+    "reviewApprovals": "Review"
   },
   "UiPrimitives": {
     "close": "Close"
@@ -2646,7 +2689,8 @@
         "admin": "admin",
         "agent": "agent",
         "viewer": "viewer"
-      }
+      },
+      "awaitingApproval": "Your access is waiting for the account owner to approve it."
     },
     "rateLimitExceeded": "Rate limit exceeded",
     "send": {
@@ -2885,11 +2929,26 @@
       "leave": {
         "ownerCannotLeave": "The account owner cannot leave; transfer ownership first",
         "failed": "Failed to leave the account"
+      },
+      "joinRequests": {
+        "loadFailed": "Failed to load join requests",
+        "decideFailed": "Could not update the join request",
+        "actionInvalid": "action must be \"approve\" or \"reject\"",
+        "migrationMissing": "Join requests need database migration 072 applied. Apply supabase/migrations/072_invitation_approval_and_admin_removal.sql (and 073 and 074) to your Supabase database, then reload."
+      },
+      "createMember": {
+        "invalidInput": "Enter a name, a valid email, a password of at least 6 characters, and a role.",
+        "emailTaken": "An account with this email already exists.",
+        "failed": "Could not create the team account. Please try again."
       }
     },
     "invitations": {
       "redeemFailed": "Failed to redeem invitation",
-      "missingToken": "Missing invitation token"
+      "missingToken": "Missing invitation token",
+      "registerInviteInvalid": "This invitation is invalid, expired, or already used.",
+      "registerEmailTaken": "An account with this email already exists. Sign in instead, or ask the owner about your request.",
+      "registerFailed": "Could not create the account. Please try again.",
+      "registerInvalidInput": "Enter your name, a valid email, and a password of at least 6 characters."
     },
     "ai": {
       "pausedRequired": "paused (boolean) is required",
@@ -2935,7 +2994,11 @@
         "savedIndexFailed": "Saved, but semantic indexing failed ({message}). Lexical search still works; use Reindex to retry.",
         "savedNotIndexed": "Saved, but indexing failed ({message}). The document is not searchable yet; use Reindex to retry.",
         "savedKeywordOnly": "Saved with keyword search only — your embeddings key could not be decrypted (check ENCRYPTION_KEY, then re-enter the key)."
-      }
+      },
+      "behaviourNotConfigured": "Set up the AI provider in Setup first, then add your business context here.",
+      "behaviourPromptTooLong": "Business context must be 10,000 characters or fewer.",
+      "behaviourSaveFailed": "Failed to save AI behaviour",
+      "behaviourLoadFailed": "Failed to load AI behaviour"
     },
     "automations": {
       "copyName": "{name} (Copy)",

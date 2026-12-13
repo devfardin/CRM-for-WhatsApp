@@ -6,6 +6,47 @@ to **your** deployment. This page explains how the app asks for that,
 what Supabase needs to be told for it to comply, and what the symptoms
 look like when it isn't.
 
+## Registration: owner invite, then owner approval, no emails
+
+Account creation sends no email, whatever the Supabase settings are.
+
+1. The owner creates an invite link in Settings → Team members and sends
+   it to the person.
+2. The person opens the link, fills in name, email and password, and
+   submits. The server (`/api/invitations/<token>/register`) checks the
+   link is live, creates the account already confirmed through the Admin
+   API, and records a pending join request. Nothing is emailed.
+3. The person sees "Request sent". Until the owner approves them they
+   cannot use the workspace.
+4. The owner opens the **Join requests** panel in Settings → Team members
+   and clicks **Approve**.
+5. The person signs in on the login page with the email and password
+   they chose.
+
+The Supabase setting *Confirm email* does not matter for this flow. Turn
+it off anyway so self-service sign-up from elsewhere sends nothing either.
+
+### Create the default owner account
+
+`scripts/create-default-user.mjs` creates an already-confirmed owner
+account through the Admin API:
+
+```bash
+NEXT_PUBLIC_SUPABASE_URL=https://<project>.supabase.co \
+SUPABASE_SERVICE_ROLE_KEY=<service role key> \
+DEFAULT_USER_PASSWORD='<password>' \
+node scripts/create-default-user.mjs
+```
+
+Re-running it is safe: an existing user is reported and left alone.
+
+### Database setup
+
+Apply migrations `071` through `075` in order. Migration `075` is the important one: it refuses any new account that doesn't carry a live invitation token, even if Supabase's public sign-up is open. Migration 071 adds an
+optional Before-User-Created hook that refuses self-service sign-up
+without a live invite. It is not needed for this flow, but it closes the
+direct Supabase sign-up endpoint.
+
 ## What the app does
 
 Every emailed link is asked to return to the app's own origin at
@@ -14,7 +55,7 @@ forwards to the page the flow needs:
 
 | Flow | Started from | Link returns to |
 |---|---|---|
-| Email confirmation after sign-up | `/signup` | `/auth/callback?next=/dashboard` (or `/join/<token>` when signing up from an invite) |
+| Email confirmation after sign-up (only if *Confirm email* is on) | `/signup` | `/auth/callback?next=/dashboard` (or `/join/<token>` when signing up from an invite) |
 | Password reset | `/forgot-password` | `/auth/callback?next=/reset-password` |
 
 "The app's own origin" is the origin the browser loaded the page from
@@ -110,6 +151,24 @@ To make links device-independent, switch the Supabase email templates
 
 These links are built from the **Site URL**, so that setting must be
 your production origin.
+
+## "email rate limit exceeded"
+
+Supabase sends these emails with its built-in mailer unless you configure
+your own SMTP server. That mailer is limited project-wide to a handful of
+emails per hour, so repeated sign-ups, password resets or test runs hit
+the limit and Supabase returns `over_email_send_rate_limit` (HTTP 429).
+The app shows a friendly "too many emails, try again later" message for
+this case. To stop hitting the limit, configure custom SMTP:
+
+- **Hosted:** Dashboard → **Authentication → Emails → SMTP Settings**
+  (enable custom SMTP), then raise the limit under **Rate Limits**.
+- **Self-hosted:** set `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`,
+  `SMTP_PASS`, `SMTP_ADMIN_EMAIL` in the Docker `.env` and restart the
+  auth container.
+
+Wait about an hour after hitting the limit on the built-in mailer, or
+switch to custom SMTP, before retrying.
 
 ## Symptoms → causes
 

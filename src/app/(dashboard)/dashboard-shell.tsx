@@ -9,13 +9,15 @@ import { Header } from "@/components/layout/header";
 import { AccountAccessAlert } from "@/components/layout/account-access-alert";
 import { PresenceHeartbeat } from "@/components/presence/presence-heartbeat";
 import { BrowserNotificationsListener } from "@/components/notifications/browser-notifications-listener";
+import { AwaitingApproval } from "@/components/auth/awaiting-approval";
+import { PendingApprovalsBanner } from "@/components/settings/pending-approvals-banner";
 
 // Auth-gated dashboard shell. Extracted from the layout so the layout
 // itself can stay a server component and export metadata (noindex) —
 // client components can't export Next's metadata object.
 
 function DashboardShellInner({ children }: { children: React.ReactNode }) {
-  const { user, loading } = useAuth();
+  const { user, loading, accessPending } = useAuth();
   const router = useRouter();
   const t = useTranslations("DashboardShell");
 
@@ -43,6 +45,9 @@ function DashboardShellInner({ children }: { children: React.ReactNode }) {
 
   if (!user) return null;
 
+  // Invited but not yet approved by the owner: no workspace access.
+  if (accessPending) return <AwaitingApproval />;
+
   return (
     <div className="flex h-screen overflow-hidden bg-background">
       {/* Reports this tab's online/away presence once we know a user is
@@ -59,6 +64,7 @@ function DashboardShellInner({ children }: { children: React.ReactNode }) {
           {/* Above every page: writes are being rejected and here's why.
               Renders nothing unless the account/role failed to resolve. */}
           <AccountAccessAlert />
+          <PendingApprovalsBanner />
           {children}
         </main>
       </div>
